@@ -1,0 +1,16 @@
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class FirestoreService {
+  constructor() {}
+
+  saveReport() {}
+
+  updateReport() {}
+
+  deleteReport() {}
+
+  getReports() {}
+}
