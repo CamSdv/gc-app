@@ -1,3 +1,4 @@
+import { ReportStatus } from '../enunms/report-status.enum';
 import { SyncStatus } from '../enunms/sync-status.enum';
 
 export interface Report {
@@ -13,4 +14,5 @@ export interface Report {
   createdAt: number;
   updatedAt: number;
   syncStatus: SyncStatus;
+  status: ReportStatus;
 }

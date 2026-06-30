@@ -1,0 +1,115 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/reports"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del Reporte</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="navigateToEdit()" *ngIf="report">
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="confirmDelete()" color="danger">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="loading" class="loading-center">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && report">
+
+    <div class="hero-image">
+      <img [src]="getPhotoSrc(report.photoLocalPath)" alt="Foto del incidente" />
+    </div>
+
+    <div class="ion-padding">
+
+      <div class="sync-row">
+        <ion-chip [color]="getSyncColor(report.syncStatus)" class="sync-chip">
+          <ion-spinner
+            *ngIf="report.syncStatus === SyncStatus.SYNCING"
+            name="crescent"
+            style="width: 16px; height: 16px; margin-right: 6px">
+          </ion-spinner>
+          <ion-icon
+            *ngIf="report.syncStatus !== SyncStatus.SYNCING"
+            [name]="getSyncIcon(report.syncStatus)">
+          </ion-icon>
+          <ion-label>{{ getSyncLabel(report.syncStatus) }}</ion-label>
+        </ion-chip>
+
+        <ion-button
+          *ngIf="report.syncStatus === SyncStatus.ERROR && isOnline"
+          fill="clear"
+          size="small"
+          color="warning"
+          (click)="retrySync()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Reintentar
+        </ion-button>
+      </div>
+
+      <h1 class="report-title">{{ report.title }}</h1>
+      <ion-text color="medium">
+        <p class="report-date">{{ formatDate(report.createdAt) }}</p>
+      </ion-text>
+
+      <ion-card class="info-card">
+        <ion-card-content>
+          <p class="card-label">🌡 Clima al momento del reporte</p>
+          <p class="card-value">{{ report.weather || 'Sin datos de clima (modo offline)' }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card *ngIf="report.description" class="info-card">
+        <ion-card-header>
+          <ion-card-title>Descripción</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>{{ report.description }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="info-card map-card">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="location-outline"></ion-icon>
+            Ubicación
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-text color="medium" *ngIf="!isOnline">
+            <p>📴 Sin conexión — mapa no disponible</p>
+          </ion-text>
+
+          <iframe
+            *ngIf="isOnline && mapUrl"
+            [src]="mapUrl"
+            class="map-iframe"
+            frameborder="0"
+            scrolling="no"
+            title="Mapa de ubicación del incidente">
+          </iframe>
+
+          <ion-text color="medium">
+            <p class="coords">
+              Lat: {{ report.latitude | number:'1.5-5' }} /
+              Lng: {{ report.longitude | number:'1.5-5' }}
+            </p>
+          </ion-text>
+        </ion-card-content>
+      </ion-card>
+
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !report" class="error-state">
+    <ion-text color="medium">
+      <p>No se encontró el reporte.</p>
+    </ion-text>
+  </div>
+</ion-content>

@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import { NetworkService } from './infraestructure/network/services/network.service';
+import { NetworkService } from './infrastructure/network/services/network.service';
+import { DatabaseService } from './infrastructure/database/services/database.service';
+import { SyncService } from './infrastructure/sync/services/sync.service';
+import { ThemeService } from './infrastructure/theme/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -9,10 +12,16 @@ import { NetworkService } from './infraestructure/network/services/network.servi
 })
 export class AppComponent implements OnInit {
   constructor(
-    readonly _networkSer: NetworkService
-  ) { }
+    private readonly databaseService: DatabaseService,
+    private readonly networkService: NetworkService,
+    private readonly syncService: SyncService,
+    private readonly themeService: ThemeService,
+  ) {}
 
-  async ngOnInit() {
-    await this._networkSer.initialize();
+  async ngOnInit(): Promise<void> {
+    this.themeService.init();
+    await this.databaseService.initialize();
+    await this.networkService.initialize();
+    this.syncService.startListening();
   }
 }

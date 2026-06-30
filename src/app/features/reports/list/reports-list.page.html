@@ -1,0 +1,80 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mis Reportes</ion-title>
+    <ion-buttons slot="end">
+      <ion-chip *ngIf="!isOnline" color="warning">
+        <ion-icon name="cloud-offline-outline"></ion-icon>
+        <ion-label>Sin conexión</ion-label>
+      </ion-chip>
+      <ion-button (click)="themeService.toggle()">
+        <ion-icon slot="icon-only" [name]="themeService.darkMode ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </ion-button>
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-list *ngIf="loading">
+    <ion-item *ngFor="let s of skeletons">
+      <ion-thumbnail slot="start">
+        <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+      </ion-thumbnail>
+      <ion-label>
+        <ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-list *ngIf="!loading && reports.length > 0">
+    <ion-item
+      *ngFor="let report of reports"
+      button
+      detail
+      (click)="navigateToDetail(report.id)">
+
+      <ion-thumbnail slot="start">
+        <img [src]="getPhotoSrc(report.photoLocalPath)" alt="Foto del reporte" />
+      </ion-thumbnail>
+
+      <ion-label>
+        <h2>{{ report.title }}</h2>
+        <p>{{ formatDate(report.createdAt) }}</p>
+        <p class="weather-text">🌡 {{ report.weather || 'Sin datos de clima' }}</p>
+      </ion-label>
+
+      <ion-note slot="end" [color]="getSyncColor(report.syncStatus)">
+        <ion-spinner
+          *ngIf="report.syncStatus === SyncStatus.SYNCING"
+          name="crescent"
+          style="width: 18px; height: 18px">
+        </ion-spinner>
+        <ion-icon
+          *ngIf="report.syncStatus !== SyncStatus.SYNCING"
+          [name]="getSyncIcon(report.syncStatus)"
+          style="font-size: 20px">
+        </ion-icon>
+      </ion-note>
+    </ion-item>
+  </ion-list>
+
+  <div *ngIf="!loading && reports.length === 0" class="empty-state">
+    <ion-text color="medium">
+      <p>No tienes reportes todavía.</p>
+      <p>Toca el botón <strong>+</strong> para crear uno.</p>
+    </ion-text>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/reports/create" color="primary">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

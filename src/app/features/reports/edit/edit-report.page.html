@@ -1,0 +1,86 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/reports/' + report?.id"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Editar Reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div *ngIf="loading" class="loading-center">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && report">
+
+    <form [formGroup]="form">
+      <div class="input-group">
+        <p class="input-label">Título <span style="color: var(--ion-color-danger)">*</span></p>
+        <ion-input
+          type="text"
+          formControlName="title"
+          maxlength="100"
+          placeholder="Ej: Hueco en la vía principal">
+        </ion-input>
+        <p class="input-error" *ngIf="form.get('title')?.touched && form.get('title')?.errors?.['required']">
+          El título es requerido
+        </p>
+        <p class="input-error" *ngIf="form.get('title')?.touched && form.get('title')?.errors?.['maxlength']">
+          Máximo 100 caracteres
+        </p>
+      </div>
+
+      <div class="input-group">
+        <p class="input-label">Descripción (opcional)</p>
+        <ion-textarea
+          formControlName="description"
+          rows="3"
+          placeholder="Describe el incidente con más detalle...">
+        </ion-textarea>
+      </div>
+    </form>
+
+    <ion-card class="section-card">
+      <ion-card-content>
+        <div class="section-header">
+          <ion-icon name="camera-outline" color="primary"></ion-icon>
+          <ion-text><strong>Foto del incidente</strong></ion-text>
+        </div>
+
+        <div class="photo-preview" *ngIf="photoWebPath">
+          <img [src]="photoWebPath" alt="Foto del incidente" />
+        </div>
+
+        <ion-button expand="block" fill="outline" (click)="takePhoto()" [disabled]="takingPhoto">
+          <ion-spinner *ngIf="takingPhoto" name="crescent" slot="start"></ion-spinner>
+          <ion-icon *ngIf="!takingPhoto" name="camera-outline" slot="start"></ion-icon>
+          Cambiar foto
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-text color="danger" *ngIf="saveError">
+      <p class="ion-padding-horizontal">{{ saveError }}</p>
+    </ion-text>
+
+    <ion-button
+      expand="block"
+      class="ion-margin"
+      (click)="saveReport()"
+      [disabled]="!canSave">
+      <ion-spinner *ngIf="saving" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!saving" name="save-outline" slot="start"></ion-icon>
+      {{ saving ? 'Guardando...' : 'Guardar Cambios' }}
+    </ion-button>
+
+  </ng-container>
+
+  <div *ngIf="!loading && !report" class="error-state">
+    <ion-text color="medium">
+      <p>No se encontró el reporte.</p>
+    </ion-text>
+  </div>
+
+</ion-content>

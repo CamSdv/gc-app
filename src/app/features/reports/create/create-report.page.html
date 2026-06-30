@@ -1,0 +1,132 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/reports"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nuevo Reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <form [formGroup]="form">
+    <div class="input-group">
+      <p class="input-label">Título <span style="color: var(--ion-color-danger)">*</span></p>
+      <ion-input
+        type="text"
+        formControlName="title"
+        maxlength="100"
+        placeholder="Ej: Hueco en la vía principal">
+      </ion-input>
+      <p class="input-error" *ngIf="form.get('title')?.touched && form.get('title')?.errors?.['required']">
+        El título es requerido
+      </p>
+      <p class="input-error" *ngIf="form.get('title')?.touched && form.get('title')?.errors?.['maxlength']">
+        Máximo 100 caracteres
+      </p>
+    </div>
+
+    <div class="input-group">
+      <p class="input-label">Descripción (opcional)</p>
+      <ion-textarea
+        formControlName="description"
+        rows="3"
+        placeholder="Describe el incidente con más detalle...">
+      </ion-textarea>
+    </div>
+  </form>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <div class="section-header">
+        <ion-icon name="camera-outline" color="primary"></ion-icon>
+        <ion-text><strong>Foto del incidente</strong></ion-text>
+      </div>
+
+      <div class="photo-preview" *ngIf="photoWebPath">
+        <img [src]="photoWebPath" alt="Foto del incidente" />
+      </div>
+
+      <ion-button expand="block" fill="outline" (click)="takePhoto()" [disabled]="takingPhoto">
+        <ion-spinner *ngIf="takingPhoto" name="crescent" slot="start"></ion-spinner>
+        <ion-icon *ngIf="!takingPhoto" name="camera-outline" slot="start"></ion-icon>
+        {{ photoWebPath ? 'Cambiar foto' : 'Tomar foto' }}
+      </ion-button>
+
+      <ion-note *ngIf="!photoWebPath && form.get('title')?.touched" color="danger">
+        La foto es requerida
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <div class="section-header">
+        <ion-icon name="location-outline" color="primary"></ion-icon>
+        <ion-text><strong>Ubicación GPS</strong></ion-text>
+      </div>
+
+      <div class="location-info" *ngIf="location">
+        <ion-text color="medium">
+          <p>📍 Lat: {{ location.latitude | number:'1.5-5' }}</p>
+          <p>📍 Lng: {{ location.longitude | number:'1.5-5' }}</p>
+          <p>Precisión: {{ location.accuracy | number:'1.0-0' }}m</p>
+        </ion-text>
+      </div>
+
+      <ion-text color="danger" *ngIf="locationError">
+        <p>{{ locationError }}</p>
+      </ion-text>
+
+      <ion-button expand="block" fill="outline" (click)="getLocation()" [disabled]="gettingLocation">
+        <ion-spinner *ngIf="gettingLocation" name="crescent" slot="start"></ion-spinner>
+        <ion-icon *ngIf="!gettingLocation" name="location-outline" slot="start"></ion-icon>
+        {{ location ? 'Actualizar ubicación' : 'Capturar ubicación' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card" *ngIf="location">
+    <ion-card-content>
+      <div class="section-header">
+        <ion-icon name="cloudy-outline" color="primary"></ion-icon>
+        <ion-text><strong>Condición climática</strong></ion-text>
+      </div>
+
+      <div *ngIf="loadingWeather" class="weather-skeleton">
+        <ion-skeleton-text [animated]="true" style="width: 60%; height: 20px; border-radius: 4px;"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 40%; height: 16px; border-radius: 4px; margin-top: 8px;"></ion-skeleton-text>
+      </div>
+
+      <div *ngIf="!loadingWeather && weather" class="weather-result">
+        <ion-text color="dark">
+          <p class="weather-temp">🌡 {{ weather.temperature }}°C</p>
+          <p class="weather-desc">{{ weather.description }}</p>
+        </ion-text>
+      </div>
+
+      <ion-text color="medium" *ngIf="!loadingWeather && weatherError">
+        <p>{{ weatherError }}</p>
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-text color="danger" *ngIf="saveError">
+    <p class="ion-padding-horizontal">{{ saveError }}</p>
+  </ion-text>
+
+  <ion-button
+    expand="block"
+    class="ion-margin"
+    (click)="saveReport()"
+    [disabled]="!canSave">
+    <ion-spinner *ngIf="saving" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!saving" name="save-outline" slot="start"></ion-icon>
+    {{ saving ? 'Guardando...' : 'Guardar Reporte' }}
+  </ion-button>
+
+  <ion-note class="ion-padding-horizontal ion-text-center" *ngIf="!canSave && !saving">
+    <p>* Completa el título, la foto y la ubicación para guardar</p>
+  </ion-note>
+
+</ion-content>
